@@ -1,0 +1,10 @@
+{
+  "name": "wila-and-sniff-ecommerce-mock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wila & Sniff. Perfumery — Mature Pink Cross-Platform E-Commerce Web App (Mock Prototype)",
+  "scripts": {
+    "dev": "npx --yes serve -l 5173 .",
+    "preview": "npx --yes serve -l 4173 ."
+  }
+}
