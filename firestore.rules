@@ -1,0 +1,198 @@
+rules_version = '2';
+
+// ===============================================================
+// Wila & Sniff. Perfumery — Cloud Firestore Security Rules
+// ===============================================================
+//
+// Architecture Overview:
+//   - All Firestore writes (catalog, payment options, orders,
+//     notifications, storeConfig, adminSettings) and all public
+//     storefront / guest order-history reads are handled exclusively
+//     by the Express backend (server.js) using firebase-admin/firestore,
+//     which bypasses client Security Rules.
+//   - Consequently, ALL client-side writes are unconditionally denied.
+//   - The browser Firebase Web SDK (src/client.js) attaches read-only
+//     onSnapshot listeners ONLY after Firebase Auth Google Sign-In
+//     confirms the single claimed Store Admin:
+//       1) collection(db, 'orders')
+//       2) query(collection(db, 'notifications'), where('audience', '==', 'admin'))
+//
+// ===============================================================
+// Access Matrix (Client Web SDK)
+// ===============================================================
+//
+// Collection           | Unauthenticated | Non-Admin Auth | Claimed Verified Admin
+// ---------------------|-----------------|----------------|------------------------
+// /products/{id}       | Deny all        | Deny all       | Read only (Write: Deny)
+// /paymentOptions/{id} | Deny all        | Deny all       | Read only (Write: Deny)
+// /orders/{id}         | Deny all        | Deny all       | Read only (Write: Deny)
+// /notifications/{id}  | Deny all        | Deny all       | Get/List where audience == 'admin' (Write: Deny)
+// /storeConfig/{id}    | Deny all        | Deny all       | Read only (Write: Deny)
+// /adminSettings/{id}  | Deny all        | Deny all       | Read only (Write: Deny)
+// /{document=**}       | Deny all        | Deny all       | Deny all
+//
+// ===============================================================
+// Assumed Data Model (Managed by Express Admin SDK)
+// ===============================================================
+//
+// Collection: products
+// Document ID: {productId} (slug string)
+// Fields:
+//   - id: string (optional) - product document ID
+//   - brand: string (required, max 100) - fragrance house
+//   - name: string (required, max 140) - perfume name
+//   - size: string (required, max 80) - bottle/decant volume
+//   - category: string (required, enum: 'Niche', 'Designer', 'Middle Eastern', 'Decants')
+//   - format: string (required, enum: 'On-Hand', 'Decant', 'Pre-Order')
+//   - price: number (required, >= 1) - price in PHP
+//   - stock: number (required, >= 0) - live inventory count
+//   - active: bool (required) - storefront visibility flag
+//   - featured: bool (optional) - featured merchandising flag
+//   - image: string (optional, max 300) - asset path or URL
+//   - description: string (optional, max 600) - product copy
+//   - eta: string (optional, max 120) - pre-order ETA notice
+//   - rating: number (optional) - display rating
+//   - longevity: string (optional) - wear longevity label
+//   - sillage: string (optional) - sillage label
+//   - dayPct: number (optional) - daytime wear percentage
+//   - accords: list (optional) - scent accord objects
+//   - notes: list (optional) - fragrance note strings
+//   - updatedAt: string (optional, ISO 8601) - last update timestamp
+//
+// Collection: paymentOptions
+// Document ID: {paymentId} (slug string)
+// Fields:
+//   - id: string (optional) - payment option ID
+//   - name: string (required, max 80) - display name
+//   - subtitle: string (optional, max 140) - short description
+//   - instructions: string (required, max 400) - payment instructions
+//   - enabled: bool (required) - active toggle
+//   - supportsPreOrder: bool (optional) - pre-order eligibility
+//   - updatedAt: string (optional, ISO 8601) - last update timestamp
+//
+// Collection: orders (Contains Customer PII: name, address, contact)
+// Document ID: {orderId} (orderCode string, e.g., WS-2026-123456)
+// Fields:
+//   - id: string (optional) - order document ID
+//   - orderCode: string (required, max 40, immutable) - order reference
+//   - clientToken: string (required, max 80, immutable) - guest device token
+//   - customer: map (optional) - { name, address, contact } PII
+//   - status: string (required, enum: 'Pending', 'Confirmed', 'Preparing',
+//       'Shipped / Pickup Ready', 'Completed', 'Cancelled')
+//   - paymentMethodId: string (required, max 80) - payment method ID
+//   - paymentMethodName: string (required, max 100) - payment method label
+//   - items: list (optional) - verified order line items
+//   - subtotal: number (optional, >= 0) - items subtotal
+//   - shippingFee: number (optional, >= 0) - delivery fee
+//   - total: number (required, >= 0) - grand total
+//   - hasPreOrder: bool (optional) - whether order includes pre-order items
+//   - createdAt: string (required, max 40, immutable, ISO 8601)
+//   - updatedAt: string (optional, ISO 8601)
+//
+// Collection: notifications
+// Document ID: {notificationId} (notif_<timestamp>_<hex>)
+// Fields:
+//   - id: string (optional) - notification document ID
+//   - audience: string (required, enum: 'admin', 'customer')
+//   - clientToken: string (optional, max 80) - target guest device token
+//   - type: string (required, enum: 'new_order', 'preorder', 'low_stock',
+//       'order_status', 'order_cancelled', 'admin_setup')
+//   - title: string (required, max 140) - notification headline
+//   - message: string (required, max 400) - notification body
+//   - orderId: string (optional, max 80) - related order ID
+//   - read: bool (required) - read status flag
+//   - createdAt: string (required, max 40, immutable, ISO 8601)
+//
+// Collection: storeConfig
+// Document ID: main (singleton)
+// Fields:
+//   - storeName: string (required, max 80)
+//   - adminClaimed: bool (required)
+//   - shippingFee: number (optional, >= 0)
+//   - freeShippingThreshold: number (optional, >= 0)
+//   - updatedAt: string (optional, ISO 8601)
+//
+// Collection: adminSettings (Contains Admin PII: emails, UID)
+// Document ID: main (singleton)
+// Fields:
+//   - adminUid: string (required, max 128, immutable) - claimed Firebase Auth UID
+//   - adminEmail: string (required, max 160) - Google account email
+//   - adminName: string (optional, max 120) - display name
+//   - notificationEmail: string (required, max 160) - alert destination email
+//   - claimedAt: string (optional, max 40, immutable, ISO 8601)
+//   - updatedAt: string (optional, ISO 8601)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the caller is signed in via Firebase Authentication
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated caller has a verified email claim
+    function hasVerifiedEmail() {
+      return isAuthenticated() &&
+        request.auth.token.email_verified == true;
+    }
+
+    // Check if the caller is the single claimed Store Admin
+    function isAdmin() {
+      return hasVerifiedEmail() &&
+        exists(/databases/$(database)/documents/adminSettings/main) &&
+        get(/databases/$(database)/documents/adminSettings/main).data.adminUid is string &&
+        get(/databases/$(database)/documents/adminSettings/main).data.adminUid == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Perfume catalog & live inventory (server-managed writes; admin-only client reads)
+    match /products/{productId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Checkout payment options (server-managed writes; admin-only client reads)
+    match /paymentOptions/{paymentId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Customer orders containing PII (server-managed writes; admin real-time onSnapshot)
+    match /orders/{orderId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Real-time event notifications (aligned with where('audience', '==', 'admin'))
+    match /notifications/{notificationId} {
+      allow get, list: if isAdmin() && resource.data.audience == 'admin';
+      allow create, update, delete: if false;
+    }
+
+    // Storefront configuration (server-managed writes; admin-only client reads)
+    match /storeConfig/{configId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Private single Store Admin identity & notification settings
+    match /adminSettings/{docId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Default deny for all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Perfume Product",
+      "description": "Authentic perfume bottle, decant, or pre-order listing in Wila & Sniff. catalog",
+      "type": "object",
+      "properties": {
+        "brand": { "type": "string", "maxLength": 100 },
+        "name": { "type": "string", "maxLength": 140 },
+        "size": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "enum": ["Niche", "Designer", "Middle Eastern", "Decants"] },
+        "format": { "type": "string", "enum": ["On-Hand", "Decant", "Pre-Order"] },
+        "price": { "type": "number", "minimum": 1 },
+        "stock": { "type": "number", "minimum": 0 },
+        "active": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "image": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 600 },
+        "eta": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["brand", "name", "size", "category", "format", "price", "stock", "active"]
+    },
+    "PaymentOption": {
+      "title": "Payment Option",
+      "description": "Admin-controlled checkout payment method",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 140 },
+        "instructions": { "type": "string", "maxLength": 400 },
+        "enabled": { "type": "boolean" },
+        "supportsPreOrder": { "type": "boolean" }
+      },
+      "required": ["name", "instructions", "enabled"]
+    },
+    "Order": {
+      "title": "Customer Order",
+      "description": "Guest checkout order recorded for both customer and admin history",
+      "type": "object",
+      "properties": {
+        "orderCode": { "type": "string", "maxLength": 40 },
+        "clientToken": { "type": "string", "maxLength": 80 },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Preparing", "Shipped / Pickup Ready", "Completed", "Cancelled"]
+        },
+        "paymentMethodId": { "type": "string", "maxLength": 80 },
+        "paymentMethodName": { "type": "string", "maxLength": 100 },
+        "subtotal": { "type": "number", "minimum": 0 },
+        "shippingFee": { "type": "number", "minimum": 0 },
+        "total": { "type": "number", "minimum": 0 },
+        "hasPreOrder": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["orderCode", "clientToken", "status", "paymentMethodId", "paymentMethodName", "total", "createdAt"]
+    },
+    "Notification": {
+      "title": "Store Event Notification",
+      "description": "Real-time event notification for admin or customer",
+      "type": "object",
+      "properties": {
+        "audience": { "type": "string", "enum": ["admin", "customer"] },
+        "clientToken": { "type": "string", "maxLength": 80 },
+        "type": { "type": "string", "enum": ["new_order", "preorder", "low_stock", "order_status", "order_cancelled", "admin_setup"] },
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 400 },
+        "orderId": { "type": "string", "maxLength": 80 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["audience", "type", "title", "message", "read", "createdAt"]
+    },
+    "StoreConfig": {
+      "title": "Public Store Config",
+      "description": "Public storefront configuration and admin claim flag",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "maxLength": 80 },
+        "adminClaimed": { "type": "boolean" },
+        "shippingFee": { "type": "number", "minimum": 0 },
+        "freeShippingThreshold": { "type": "number", "minimum": 0 }
+      },
+      "required": ["storeName", "adminClaimed"]
+    },
+    "AdminSettings": {
+      "title": "Private Admin Settings",
+      "description": "Single claimed store admin identity and notification preferences",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string", "maxLength": 128 },
+        "adminEmail": { "type": "string", "maxLength": 160 },
+        "adminName": { "type": "string", "maxLength": 120 },
+        "notificationEmail": { "type": "string", "maxLength": 160 },
+        "claimedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["adminUid", "adminEmail", "notificationEmail"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Public perfume catalog and live inventory"
+    },
+    "/paymentOptions/{paymentId}": {
+      "schema": "PaymentOption",
+      "description": "Admin-managed checkout payment methods"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Customer orders and purchase history (server-written, admin-readable)"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "Real-time event notifications for admin and customers"
+    },
+    "/storeConfig/{configId}": {
+      "schema": "StoreConfig",
+      "description": "Public store settings and admin-claimed flag"
+    },
+    "/adminSettings/{docId}": {
+      "schema": "AdminSettings",
+      "description": "Private single store admin identity and notification email"
+    }
+  }
+}

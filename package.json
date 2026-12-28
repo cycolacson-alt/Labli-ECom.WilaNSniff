@@ -1,10 +1,23 @@
 {
-  "name": "wila-and-sniff-ecommerce-mock",
-  "version": "1.0.0",
+  "name": "wila-and-sniff-ecommerce",
+  "version": "2.0.0",
   "private": true,
-  "description": "Wila & Sniff. Perfumery — Mature Pink Cross-Platform E-Commerce Web App (Mock Prototype)",
+  "type": "module",
+  "description": "Wila & Sniff. Perfumery — Mature Pink Cross-Platform E-Commerce Web App with Real-Time Notifications",
   "scripts": {
-    "dev": "npx --yes serve -l 5173 .",
-    "preview": "npx --yes serve -l 4173 ."
+    "build": "esbuild src/client.js --bundle --format=esm --outfile=js/bundle.js --minify",
+    "start": "node server.js",
+    "dev": "npm run build && node server.js",
+    "lint:rules": "npx eslint firestore.rules"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase": "^11.6.0",
+    "firebase-admin": "^13.2.0"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "0.0.2",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.0.0"
   }
 }
