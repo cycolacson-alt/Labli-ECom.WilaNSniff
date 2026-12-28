@@ -1718,8 +1718,63 @@ function wireEvents() {
 }
 
 // ============================================================================
+// PWA Service Worker & 1-Tap Android/Desktop Install Prompt
+// ============================================================================
+function initPwaInstall() {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch((err) => {
+        console.warn("Service worker registration skipped:", err?.message || err);
+      });
+    });
+  }
+
+  const installBtn = document.getElementById("install-app-btn");
+  if (!installBtn) return;
+
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  let deferredPrompt = null;
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIos) {
+    installBtn.hidden = false;
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.hidden = false;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    installBtn.hidden = true;
+    showToast("Wila & Sniff. app installed on your device!");
+  });
+
+  installBtn.addEventListener("click", async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        installBtn.hidden = true;
+      }
+      deferredPrompt = null;
+    } else if (isIos) {
+      showToast('To install on iPhone/iPad: tap Share (↑) then "Add to Home Screen".');
+    } else {
+      showToast('Open browser menu (⋮) and tap "Install app" or "Add to Home screen".');
+    }
+  });
+}
+
+// ============================================================================
 // Bootstrap
 // ============================================================================
+initPwaInstall();
 initDialogFallbacks();
 initFormAriaSync();
 wireEvents();

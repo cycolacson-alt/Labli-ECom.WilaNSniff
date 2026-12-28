@@ -51,8 +51,8 @@ export const INITIAL_PAYMENT_OPTIONS = [
   {
     id: "walkin",
     name: "QC Studio Pickup / Tester Visit",
-    subtitle: "Pay when you pick up in Quezon City",
-    instructions: "Schedule your Quezon City visit to inspect authenticity, test scents, and settle payment on-site.",
+    subtitle: "Walk-ins are welcome (by appointment schedule only)",
+    instructions: "Walk-ins are welcome by appointment schedule only in Quezon City. Message us to book your slot, inspect authenticity, test scents, and settle payment on-site.",
     enabled: true,
     supportsPreOrder: true,
   },

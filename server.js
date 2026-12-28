@@ -714,6 +714,15 @@ app.patch("/api/admin/payments/:id", verifyFirebaseUser, requireClaimedAdmin, as
 app.use("/assets", express.static(path.join(__dirname, "assets")));
 app.use("/js", express.static(path.join(__dirname, "js")));
 app.get("/styles.css", (_req, res) => res.sendFile(path.join(__dirname, "styles.css")));
+app.get("/manifest.webmanifest", (_req, res) => {
+  res.type("application/manifest+json");
+  res.sendFile(path.join(__dirname, "manifest.webmanifest"));
+});
+app.get("/sw.js", (_req, res) => {
+  res.type("application/javascript");
+  res.setHeader("Cache-Control", "no-cache");
+  res.sendFile(path.join(__dirname, "sw.js"));
+});
 app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "index.html")));
 
 const PORT = Number(process.env.PORT) || 8080;
