@@ -335,6 +335,36 @@ a {
   place-items: center;
 }
 
+@media (max-width: 540px) {
+  .brand-wordmark {
+    font-size: 1.38rem;
+  }
+  .brand-sub {
+    font-size: 0.56rem;
+    letter-spacing: 0.12em;
+  }
+  .header-actions {
+    gap: 0.35rem;
+  }
+  .install-app-btn {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.76rem;
+    min-height: 36px;
+  }
+  .notif-trigger {
+    width: 38px;
+    height: 38px;
+  }
+  .bag-trigger {
+    min-height: 38px;
+    padding: 0.35rem 0.65rem;
+    gap: 0.35rem;
+  }
+  .bag-label {
+    display: none;
+  }
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -1555,25 +1585,34 @@ dialog::backdrop {
   overflow: hidden;
 }
 
+.dialog-shell > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .dialog-small { max-width: 480px; }
 .dialog-medium { max-width: 600px; }
 .dialog-wide { max-width: 760px; }
 .dialog-drawer { max-width: 480px; }
 
 .dialog-head {
-  padding: 1.1rem 1.35rem;
+  padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--rose-200);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
   background: var(--bg-blush-soft);
+  flex-shrink: 0;
 }
 
 .dialog-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.65rem;
+  font-size: 1.6rem;
   font-weight: 700;
   color: var(--mauve-900);
   line-height: 1.1;
@@ -1603,14 +1642,16 @@ dialog::backdrop {
 }
 
 .dialog-body {
-  padding: 1.25rem 1.35rem;
+  padding: 1.15rem 1.25rem;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .dialog-foot {
-  padding: 0.95rem 1.35rem;
+  padding: 0.9rem 1.25rem;
   border-top: 1px solid var(--rose-200);
   background: var(--bg-blush-soft);
   display: flex;
@@ -1618,6 +1659,23 @@ dialog::backdrop {
   align-items: center;
   justify-content: flex-end;
   gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  dialog {
+    max-width: calc(100vw - 1rem);
+    max-height: 92dvh;
+  }
+  .dialog-shell {
+    max-height: 90dvh;
+    border-radius: var(--radius-md);
+  }
+  .dialog-head,
+  .dialog-body,
+  .dialog-foot {
+    padding-inline: 1rem;
+  }
 }
 
 /* Product Detail Modal Content */
@@ -1635,9 +1693,16 @@ dialog::backdrop {
 .pd-image {
   width: 100%;
   aspect-ratio: 4 / 4.4;
+  max-height: 320px;
   object-fit: cover;
   border-radius: var(--radius-md);
   border: 1px solid var(--rose-200);
+}
+
+@media (min-width: 660px) {
+  .pd-image {
+    max-height: none;
+  }
 }
 
 .accords-block {

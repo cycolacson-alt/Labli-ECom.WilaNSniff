@@ -73,6 +73,19 @@ async function ensureSeeded() {
           });
         }
         await batch.commit();
+      } else {
+        const walkinRef = db.collection("paymentOptions").doc("walkin");
+        const walkinSnap = await walkinRef.get();
+        if (walkinSnap.exists && walkinSnap.data().subtitle === "Pay when you pick up in Quezon City") {
+          const latestWalkin = INITIAL_PAYMENT_OPTIONS.find((p) => p.id === "walkin");
+          if (latestWalkin) {
+            await walkinRef.update({
+              subtitle: latestWalkin.subtitle,
+              instructions: latestWalkin.instructions,
+              updatedAt: new Date().toISOString(),
+            });
+          }
+        }
       }
     })().catch((err) => {
       seedPromise = null;
