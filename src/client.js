@@ -819,7 +819,10 @@ function openCheckoutDialog() {
   }
 
   renderCheckoutPaymentOptions(saved?.paymentMethodId);
-  document.getElementById("checkout-dialog").showModal();
+  const dialog = document.getElementById("checkout-dialog");
+  dialog.showModal();
+  const bodyEl = dialog.querySelector(".dialog-body");
+  if (bodyEl) bodyEl.scrollTop = 0;
 }
 
 function renderCheckoutPaymentOptions(preferredId) {

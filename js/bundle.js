@@ -129,11 +129,11 @@ This typically indicates that your device does not have a healthy Internet conne
       <strong style="color:var(--mauve-700);">${de(n.total)}</strong>
     </div>
     <div style="color:var(--ink-muted); font-size:0.8rem;">
-      ${n.items.map(r=>`${r.qty}\xD7 ${R(r.brand)} ${R(r.name)}`).join(" \u2022 ")}
+      ${n.items.map(o=>`${o.qty}\xD7 ${R(o.brand)} ${R(o.name)}`).join(" \u2022 ")}
       ${n.shippingFee===0?" \u2022 Free Shipping":` \u2022 +${de(n.shippingFee)} Shipping`}
     </div>
     ${n.hasPreOrder?`<div style="margin-top:0.45rem; color:var(--mauve-700); font-size:0.78rem; font-weight:600;">\u2605 Includes Pre-Order item: Minimum 50% down payment (${de(Math.ceil(n.total*.5))}) required to reserve.</div>`:""}
-  `;let e=S.savedCustomer,t=document.getElementById("checkout-saved-notice");e?(t.hidden=!1,document.getElementById("checkout-name").value=e.name||"",document.getElementById("checkout-address").value=e.address||"",document.getElementById("checkout-contact").value=e.contact||""):t.hidden=!0,lp(e?.paymentMethodId),document.getElementById("checkout-dialog").showModal()}function lp(n){let e=document.getElementById("checkout-payment-options"),t=S.paymentOptions.filter(i=>i.enabled);if(t.length===0){e.innerHTML='<p class="muted-text">No payment options are currently enabled by the store admin.</p>';return}let r=t.find(i=>i.id===n)?.id||t[0].id;e.innerHTML=t.map(i=>`
+  `;let e=S.savedCustomer,t=document.getElementById("checkout-saved-notice");e?(t.hidden=!1,document.getElementById("checkout-name").value=e.name||"",document.getElementById("checkout-address").value=e.address||"",document.getElementById("checkout-contact").value=e.contact||""):t.hidden=!0,lp(e?.paymentMethodId);let r=document.getElementById("checkout-dialog");r.showModal();let i=r.querySelector(".dialog-body");i&&(i.scrollTop=0)}function lp(n){let e=document.getElementById("checkout-payment-options"),t=S.paymentOptions.filter(i=>i.enabled);if(t.length===0){e.innerHTML='<p class="muted-text">No payment options are currently enabled by the store admin.</p>';return}let r=t.find(i=>i.id===n)?.id||t[0].id;e.innerHTML=t.map(i=>`
       <label class="payment-radio-card">
         <input type="radio" name="paymentMethodId" value="${R(i.id)}" ${i.id===r?"checked":""} required>
         <div>
